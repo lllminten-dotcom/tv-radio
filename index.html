@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Radio</title>
+<style>
+html,body{margin:0;height:100%;background:#0b1a2b;overflow:hidden;font-family:Arial,Helvetica,sans-serif;color:#fff;cursor:none}
+.f{position:absolute;top:-6%;left:-6%;width:112%;height:112%;background-size:cover;background-position:center;opacity:0;transition:opacity 3s}
+.f.a{opacity:1}
+.z1{animation:z1 45s linear forwards}.z2{animation:z2 45s linear forwards}
+@keyframes z1{from{transform:scale(1)}to{transform:scale(1.1) translate(-2%,-1%)}}
+@keyframes z2{from{transform:scale(1.1) translate(2%,1%)}to{transform:scale(1)}}
+#s{position:absolute;top:0;left:0;width:100%;height:100%;background:linear-gradient(180deg,rgba(0,0,0,.05) 48%,rgba(0,0,0,.8))}
+#k{position:absolute;left:5vw;bottom:14vh;font-size:17vh;font-weight:700;letter-spacing:-.03em;line-height:1;text-shadow:0 .4vh 3vh rgba(0,0,0,.6)}
+#d{position:absolute;left:5.4vw;bottom:9.4vh;font-size:3.3vh;opacity:.92}
+#r{position:absolute;left:5.4vw;bottom:4.4vh;font-size:3.3vh;font-weight:700}
+#r i{display:inline-block;width:1.5vh;height:1.5vh;border-radius:50%;background:#5fe08f;margin-right:1.2vh;vertical-align:.2vh}
+#r.uit i{background:#ffb86b}
+#w{position:absolute;right:4vw;bottom:6.2vh;font-size:3vh;font-weight:700;text-align:right;text-shadow:0 .2vh 1.5vh rgba(0,0,0,.7)}
+#b{position:absolute;right:4vw;bottom:3.4vh;font-size:1.7vh;opacity:.65;text-align:right}
+#p{position:absolute;right:4vw;top:6vh;font-size:3.4vh;background:rgba(0,0,0,.72);padding:1.6vh 2.6vh;border-radius:2vh;display:none}
+</style></head><body>
+<div class="f" id="f0"></div><div class="f" id="f1"></div><div id="s"></div>
+<div id="k"></div><div id="d"></div><div id="r"></div><div id="w"></div><div id="b">Foto's: Mw007, CC BY-SA 4.0, Wikimedia Commons</div>
+<div id="p">Druk op OK voor geluid</div>
+<audio id="a"></audio>
+<script>
+var W="https://thumb.wikimedia.org/wikipedia/commons/thumb/";
+var FOTO=[["9/96/Toverland_Avalon_01.jpg","F\u0113nix"],["e/ed/Toverland_Avalon_02.jpg","Merlin's Quest"],["1/14/Expedition_Zork_Toverland_07.jpg","Expedition Zork en Troy"],["4/4d/Toverland_Avalon_03.jpg","Avalon"],["2/24/Djinn_Toverland.jpg","Djinn"],["3/3e/Toverland_Avalon_04.jpg","Avalon"]];
+var S="https://playerservices.streamtheworld.com/api/livestream-redirect/",N="https://icecast.omroep.nl/";
+var ZENDER=[["sky","Sky Radio",S+"SKYRADIO.mp3"],["538","Radio 538",S+"RADIO538.mp3"],["qmusic","Qmusic","https://audio-streaming.qmusic.nl/Qmusic_nl_live.mp3"],["radio10","Radio 10",S+"RADIO10.mp3"],["radio2","NPO Radio 2",N+"radio2-bb-mp3"],["3fm","NPO 3FM",N+"3fm-bb-mp3"],["veronica","Radio Veronica",S+"VERONICA.mp3"],["kink","KINK",S+"KINK.mp3"],["radio1","NPO Radio 1",N+"radio1-bb-mp3"],["100nl","100% NL","https://stream.100p.nl/100pctnl.mp3"],["l1","L1 Radio","https://d34pj260kw1xmk.cloudfront.net/icecast/l1/radio-bb-mp3"]];
+function el(i){return document.getElementById(i)}
+var a=el("a"),nz=0,nf=-1,laag=0;
+function gekozen(){var w=(location.href.match(/[?&#]zender=([a-z0-9]+)/)||[])[1];for(var i=0;i<ZENDER.length;i++)if(ZENDER[i][0]===w)return i;return -1}
+function hint(t){el("p").textContent=t;el("p").style.display=t?"block":"none"}
+function speel(){var x=a.play();if(x&&x.then)x.then(function(){hint("")},function(){hint("Druk op OK voor geluid")})}
+function zender(n){nz=(n+ZENDER.length)%ZENDER.length;a.src=ZENDER[nz][2];el("r").innerHTML="<i></i>"+ZENDER[nz][1];speel()}
+function foto(){var n=(nf+1)%FOTO.length,u=W+FOTO[n][0]+"/1920px-"+FOTO[n][0].split("/")[2],im=new Image();
+ im.onload=function(){nf=n;laag=1-laag;var f=el("f"+laag),o=el("f"+(1-laag));f.style.backgroundImage="url("+u+")";f.className="f a "+(n%2?"z2":"z1");o.className=o.className.replace(" a","");el("w").textContent=FOTO[n][1]+" \u00b7 Toverland"};
+ im.onerror=function(){nf=n};im.src=u}
+var DAG=["zondag","maandag","dinsdag","woensdag","donderdag","vrijdag","zaterdag"],MND=["januari","februari","maart","april","mei","juni","juli","augustus","september","oktober","november","december"];
+function klok(){var d=new Date();el("k").textContent=("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);el("d").textContent=DAG[d.getDay()]+" "+d.getDate()+" "+MND[d.getMonth()]}
+var vorig=-1,stil=0;
+function waak(){el("r").className=a.paused?"uit":"";if(a.paused)return;if(a.currentTime===vorig){if(++stil>=3){stil=0;hint("Zender hapert, ik probeer opnieuw");a.load();speel()}}else stil=0;vorig=a.currentTime}
+document.onkeydown=function(e){var k=e.keyCode;if(k===39||k===228)zender(nz+1);else if(k===37||k===227)zender(nz-1);else speel()};
+document.onclick=speel;a.onerror=function(){hint("Zender niet bereikbaar, ik probeer opnieuw");setTimeout(function(){a.load();speel()},5000)};
+window.onhashchange=function(){var g=gekozen();if(g>=0&&g!==nz)zender(g)};
+zender(Math.max(0,gekozen()));foto();klok();setInterval(foto,30000);setInterval(klok,5000);setInterval(waak,8000);
+</script></body></html>
