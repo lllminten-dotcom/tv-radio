@@ -2,46 +2,70 @@
 <html lang="nl"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Radio</title>
 <style>
-html,body{margin:0;height:100%;background:#0b1a2b;overflow:hidden;font-family:Arial,Helvetica,sans-serif;color:#fff;cursor:none}
-.f{position:absolute;top:-6%;left:-6%;width:112%;height:112%;background-size:cover;background-position:center;opacity:0;transition:opacity 3s}
+html,body{margin:0;height:100%;background:#0b1320;overflow:hidden;font-family:Arial,Helvetica,sans-serif;color:#fff;cursor:none}
+.f{position:absolute;top:0;left:0;width:100%;height:100%;opacity:0;transition:opacity 2.5s;overflow:hidden}
 .f.a{opacity:1}
-.z1{animation:z1 45s linear forwards}.z2{animation:z2 45s linear forwards}
-@keyframes z1{from{transform:scale(1)}to{transform:scale(1.1) translate(-2%,-1%)}}
-@keyframes z2{from{transform:scale(1.1) translate(2%,1%)}to{transform:scale(1)}}
-#s{position:absolute;top:0;left:0;width:100%;height:100%;background:linear-gradient(180deg,rgba(0,0,0,.05) 48%,rgba(0,0,0,.8))}
-#k{position:absolute;left:5vw;bottom:14vh;font-size:17vh;font-weight:700;letter-spacing:-.03em;line-height:1;text-shadow:0 .4vh 3vh rgba(0,0,0,.6)}
-#d{position:absolute;left:5.4vw;bottom:9.4vh;font-size:3.3vh;opacity:.92}
-#r{position:absolute;left:5.4vw;bottom:4.4vh;font-size:3.3vh;font-weight:700}
+.bg,.im{position:absolute;background-position:center;background-repeat:no-repeat}
+.bg{top:-10%;left:-10%;width:120%;height:120%;background-size:cover;-webkit-filter:blur(3.2vh) brightness(.4);filter:blur(3.2vh) brightness(.4);display:none}
+.im{top:0;left:0;width:100%;height:100%;background-size:cover}
+.f.st .bg{display:block}
+.f.st .im{background-size:contain;top:4vh;left:4vw;width:48vw;height:92vh}
+.f.z1 .im{animation:z1 40s linear forwards}.f.z2 .im{animation:z2 40s linear forwards}
+@keyframes z1{from{transform:scale(1)}to{transform:scale(1.08) translate(-1.5%,-1%)}}
+@keyframes z2{from{transform:scale(1.08) translate(1.5%,1%)}to{transform:scale(1)}}
+#s{position:absolute;top:0;left:0;width:100%;height:100%;background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.82))}
+#k{position:absolute;left:5vw;bottom:14vh;font-size:15vh;font-weight:700;letter-spacing:-.03em;line-height:1;text-shadow:0 .4vh 3vh rgba(0,0,0,.6)}
+#d{position:absolute;left:5.3vw;bottom:9.4vh;font-size:3.2vh;opacity:.92;text-shadow:0 .2vh 1.5vh rgba(0,0,0,.7)}
+#r{position:absolute;left:5.3vw;bottom:4.4vh;font-size:3.2vh;font-weight:700;text-shadow:0 .2vh 1.5vh rgba(0,0,0,.7)}
 #r i{display:inline-block;width:1.5vh;height:1.5vh;border-radius:50%;background:#5fe08f;margin-right:1.2vh;vertical-align:.2vh}
 #r.uit i{background:#ffb86b}
-#w{position:absolute;right:4vw;bottom:6.2vh;font-size:3vh;font-weight:700;text-align:right;text-shadow:0 .2vh 1.5vh rgba(0,0,0,.7)}
-#b{position:absolute;right:4vw;bottom:3.4vh;font-size:1.7vh;opacity:.65;text-align:right}
+#c{position:absolute;right:4vw;bottom:4.2vh;width:44vw;background:rgba(8,14,24,.62);border-radius:2.2vh;padding:2.4vh 3vh 2vh;box-sizing:border-box;transition:opacity 1.2s}
+#c.weg{opacity:0}
+body.staand #c{bottom:auto;top:50%;transform:translateY(-50%);width:40vw}
+#t{font-size:3.9vh;font-weight:700;line-height:1.15}
+#w{font-size:2.6vh;margin-top:.7vh;color:#ffd58a;font-weight:700}
+#i{font-size:2.6vh;line-height:1.38;margin-top:1.1vh}
+#b{font-size:1.6vh;margin-top:1.3vh;opacity:.62}
 #p{position:absolute;right:4vw;top:6vh;font-size:3.4vh;background:rgba(0,0,0,.72);padding:1.6vh 2.6vh;border-radius:2vh;display:none}
 </style></head><body>
-<div class="f" id="f0"></div><div class="f" id="f1"></div><div id="s"></div>
-<div id="k"></div><div id="d"></div><div id="r"></div><div id="w"></div><div id="b">Foto's: Mw007, CC BY-SA 4.0, Wikimedia Commons</div>
+<div class="f" id="f0"><div class="bg"></div><div class="im"></div></div><div class="f" id="f1"><div class="bg"></div><div class="im"></div></div><div id="s"></div>
+<div id="k"></div><div id="d"></div><div id="r"></div>
+<div id="c" class="weg"><div id="t"></div><div id="w"></div><div id="i"></div><div id="b"></div></div>
 <div id="p">Druk op OK voor geluid</div>
 <audio id="a"></audio>
 <script>
 var W="https://thumb.wikimedia.org/wikipedia/commons/thumb/";
-var FOTO=[["9/96/Toverland_Avalon_01.jpg","F\u0113nix"],["e/ed/Toverland_Avalon_02.jpg","Merlin's Quest"],["1/14/Expedition_Zork_Toverland_07.jpg","Expedition Zork en Troy"],["4/4d/Toverland_Avalon_03.jpg","Avalon"],["2/24/Djinn_Toverland.jpg","Djinn"],["3/3e/Toverland_Avalon_04.jpg","Avalon"]];
+// Per foto: pad bij Wikimedia Commons, breedte van de opvraag, wat, waar, weetje, maker en licentie
+var FOTO=[["1/1d/Sevenum_drone_panorama.jpg",1280,"Sevenum van boven","Dronefoto met de kerk in het midden, juli 2022","Sevenum wordt in 1317 voor het eerst genoemd. In 2025 wonen er 6.945 mensen.","Loek, CC BY-SA 4.0"],["a/a3/Sevenum_drone_panorama_sun.jpg",1280,"Avondzon boven het dorp","Dronefoto, 17 juli 2022","In het dialect heet het dorp Zaerum. Het dialect zelf heet Zaerums.","Loek, CC BY-SA 4.0"],["4/44/Sevenum%2C_de_Fabianus_en_Sebastianuskerk_Gm1507SEV-022_foto4_2017-05-17_15.35.jpg",1920,"Fabianus en Sebastianuskerk","Kerkstraat, midden in het dorp","De kerk is gebouwd van 1953 tot 1955, naar een ontwerp van architect H.W. Valk.","Michielverbeek, CC BY-SA 4.0"],["2/22/Sevenum%2C_de_Sint_Fabianus_en_Sebastianuskerk_positie1_foto1_2013-04-14_16.38.jpg",1280,"De kerktoren","Kerkstraat","De toren is ge\u00efnspireerd op zijn voorganger uit 1514. Die werd in 1944 verwoest.","Michielverbeek, CC BY-SA 3.0"],["7/76/Overzicht_van_de_kerk_met_oorlogsschade%2C_na_1944_-_Sevenum_-_20366690_-_RCE.jpg",1920,"De kerk in puin","Kerkstraat, kort na 1944","In 1944 en 1945 raakte Sevenum zwaar beschadigd. Ook het raadhuis uit de 17e eeuw ging verloren.","Rijksdienst voor het Cultureel Erfgoed, CC BY-SA 4.0"],["e/e1/Tekening_van_J.de_Grave_1675_-_Sevenum_-_20199299_-_RCE.jpg",1920,"Sevenum in 1675","Tekening van J. de Grave","Twee jaar eerder, in 1673, was Sevenum een zelfstandige heerlijkheid geworden.","Rijksdienst voor het Cultureel Erfgoed, CC BY-SA 4.0"],["d/d3/Toren_vanuit_het_zuid-westen_-_Sevenum_-_20199269_-_RCE.jpg",1280,"De oude kerktoren","Gezien vanuit het zuidwesten, foto uit 1927","Deze laatgotische toren uit 1514 stond er tot 1944.","Rijksdienst voor het Cultureel Erfgoed, CC BY-SA 4.0"],["a/ac/Hardstenen_doopvont_-_Sevenum_-_20199274_-_RCE.jpg",1280,"Doopvont van hardsteen","In de kerk, foto uit 1927","De kerk bezit een hardstenen doopvont met achtzijdige kuip uit de tweede helft van de 14e eeuw.","Rijksdienst voor het Cultureel Erfgoed, CC BY-SA 4.0"],["5/5d/Heilig_Hartkapel%2C_Sevenum.jpg",1280,"Heilig Hartkapel","Maasbreeseweg","In en rond Sevenum staan meer dan tien kapellen. Deze is hier versierd met bloemen.","Busspotter, CC BY-SA 4.0"],["7/7b/Apolloniakapel%2C_Sevenum.jpg",1920,"Apolloniakapel","Renkensstraat","Sint Apollonia wordt van oudsher aangeroepen tegen kiespijn.","Busspotter, CC BY-SA 4.0"],["4/40/Sint_Donatuskapel%2C_Sevenum.jpg",1920,"Sint Donatuskapel","Heesbeemd","Gebouwd in 1929. Sint Donatus wordt aangeroepen tegen onweer en bliksem.","Busspotter, CC BY-SA 4.0"],["6/64/Sint_Annakapel%2C_Sevenum.jpg",1920,"Sint Annakapel","Staarterstraat","Op deze foto uit juni 2015 is de kapel versierd met bloemen en vaandels.","Busspotter, CC BY-SA 4.0"],["c/cb/Sevenum-steeg-208349.jpg",1280,"Heilig-Hartkapel","Buurtschap De Steeg","Deze kapel is gebouwd in 1910.","Pim van Tend, CC BY-SA 4.0"],["9/90/Overzicht_westzijde_-_Sevenum_-_20354311_-_RCE.jpg",1280,"Kapel Onze-Lieve-Vrouwe ter Nood","Den Eigen","Een zeshoekige kapel uit 1676, met drie ovale vensters en een klokvormig dak van leien.","Rijksdienst voor het Cultureel Erfgoed, CC BY-SA 4.0"],["2/23/Veldkruis%2C_Blaktdijk-Tongerloseweg_%28Sevenum%29.jpg",1280,"Veldkruis","Splitsing Blaktdijk en Tongerloseweg","Rond Sevenum staan zeker twintig veldkruisen.","Busspotter, CC BY-SA 4.0"],["3/3e/Veldkruis%2C_Steegbredeweg%2C_Sevenum.jpg",1280,"Veldkruis in het veld","Steegbredeweg","Een kruis onder een afdakje, met uitzicht over de akkers.","Busspotter, CC BY-SA 4.0"],["d/d8/Veldkruis%2C_Helenaveenseweg-Steeg_%28Sevenum%29.jpg",1280,"Veldkruis met blauwe regen","Hoek Helenaveenseweg en Steeg","Op deze foto van mei 2019 bloeit de blauwe regen achter het kruis.","Busspotter, CC BY-SA 4.0"],["7/78/Social_sofa_Sevenum_%281%29.jpg",1280,"De zonnebloembank","Social sofa in Sevenum","Een bank van beton, bekleed met moza\u00efek. Gemaakt om samen op te gaan zitten.","jdverstrate, CC BY-SA 4.0"],["4/4f/Social_sofa_Sevenum_%282%29.jpg",1280,"H\u00e8, h\u00e8, efkes vanne bie\u00ebn aof","Social sofa in Sevenum","Dat staat er in het dialect op: even van de benen af.","jdverstrate, CC BY-SA 4.0"],["d/d4/20140308_062_Sevenum_Molenbeek_Staartmees_%2813041003435%29.jpg",1920,"Staartmees","Aan de Molenbeek, maart 2014","Een staartmees weegt maar een gram of acht. De staart is langer dan het lijfje.","Jac. Janssen, CC BY 2.0"],["f/ff/Railway_Sevenum_%2836481878%29.jpeg",1920,"Trein in de nacht","Spoorlijn bij Sevenum","Door een lange sluitertijd wordt de trein een streep van licht.","Tom Jenniskens, CC BY 3.0"],["a/ac/Horst-Sevenum_ICE3m_4601_trein_157_naar_Frankfurt_-_Flickr_-_Rob_Dammers.jpg",1920,"ICE op weg naar Frankfurt","Bij station Horst-Sevenum, september 2018","Door werkzaamheden reden internationale treinen toen om via Venlo, en dus langs Sevenum.","Rob Dammers, CC BY 2.0"],["b/b3/Horst-Sevenum_1733_met_TD-IC_naar_Den_Haag_%2812977658864%29.jpg",1920,"Intercity naar Den Haag","Buurtschap Ulfterhoek, maart 2014","Een gele locomotief uit de serie 1700 trekt de intercity langs station Horst-Sevenum.","Rob Dammers, CC BY 2.0"],["8/85/Horst-Sevenum_Railpromo_101001_%28ex-NS_1781%29_met_M%C3%BCller-Tanzzug_-_Flickr_-_Rob_Dammers.jpg",1920,"De Tanzzug","Bij station Horst-Sevenum, september 2018","Een Duitse feesttrein op weg van Alkmaar naar Venlo. Aan boord ging het feest gewoon door.","Rob Dammers, CC BY 2.0"],["5/5f/Sevenum-maasbreesewegbij-219488.jpg",1920,"Transformatorhuisje","Bij de Maasbreeseweg","Ook dit kleine huisje is een gemeentelijk monument.","Pim van Tend, CC BY-SA 4.0"],["d/d9/Monumentenschildje_Sevenum.jpg",1280,"Monumentenschildje","Op een monument in het dorp","Het schildje van de oude gemeente Sevenum. Die ging in 2010 op in Horst aan de Maas.","Pim van Tend, CC BY-SA 4.0"],["b/b7/Kasteel_De_Donck_te_Sevenum.jpg",960,"Kasteel De Donck","Uitsnede van een kaart uit 1729","Het huis wordt in 1469 voor het eerst genoemd. Begin 20e eeuw is het gesloopt.","Thomas Harick, CC BY 3.0"],["1/14/Boerderij_De_Donck_-_Sevenum_-_De_Donckstraat_23.jpg",1920,"Boerderij De Donck","De Donckstraat","Een boerderij met een omsloten binnenplaats.","John Scholte, CC BY-SA 4.0"],["3/34/Woonhuis_-_Sevenum_-_Den_Eigen_4.jpg",1920,"Woonhuis aan Den Eigen","Den Eigen 4","De eerste stenen van dit pand zijn in 1930 gelegd.","John Scholte, CC BY-SA 4.0"],["c/c5/Sevenum-raadhuisplein-208329.jpg",1280,"Ingang van het kerkhof","Bij het Raadhuisplein","De poort hoort bij de verbouwing van de oude kerk in 1879 en 1880, naar plannen van P.J.H. Cuypers, de architect van het Rijksmuseum.","Pim van Tend, CC BY-SA 4.0"],["a/a9/Overzicht_-_Sevenum_-_20199304_-_RCE.jpg",1920,"Het dorp in de sneeuw","Sevenum, februari 1976","Zo zag het dorp eruit in de winter van 1976.","Rijksdienst voor het Cultureel Erfgoed, CC BY-SA 4.0"]];
 var S="https://playerservices.streamtheworld.com/api/livestream-redirect/",N="https://icecast.omroep.nl/";
 var ZENDER=[["sky","Sky Radio",S+"SKYRADIO.mp3"],["538","Radio 538",S+"RADIO538.mp3"],["qmusic","Qmusic","https://audio-streaming.qmusic.nl/Qmusic_nl_live.mp3"],["radio10","Radio 10",S+"RADIO10.mp3"],["radio2","NPO Radio 2",N+"radio2-bb-mp3"],["3fm","NPO 3FM",N+"3fm-bb-mp3"],["veronica","Radio Veronica",S+"VERONICA.mp3"],["kink","KINK",S+"KINK.mp3"],["radio1","NPO Radio 1",N+"radio1-bb-mp3"],["100nl","100% NL","https://stream.100p.nl/100pctnl.mp3"],["l1","L1 Radio","https://d34pj260kw1xmk.cloudfront.net/icecast/l1/radio-bb-mp3"]];
 function el(i){return document.getElementById(i)}
-var a=el("a"),nz=0,nf=-1,laag=0;
+var a=el("a"),nz=0,laag=0,teller=0;
 function gekozen(){var w=(location.href.match(/[?&#]zender=([a-z0-9]+)/)||[])[1];for(var i=0;i<ZENDER.length;i++)if(ZENDER[i][0]===w)return i;return -1}
 function hint(t){el("p").textContent=t;el("p").style.display=t?"block":"none"}
 function speel(){var x=a.play();if(x&&x.then)x.then(function(){hint("")},function(){hint("Druk op OK voor geluid")})}
 function zender(n){nz=(n+ZENDER.length)%ZENDER.length;a.src=ZENDER[nz][2];el("r").innerHTML="<i></i>"+ZENDER[nz][1];speel()}
-function foto(){var n=(nf+1)%FOTO.length,u=W+FOTO[n][0]+"/1920px-"+FOTO[n][0].split("/")[2],im=new Image();
- im.onload=function(){nf=n;laag=1-laag;var f=el("f"+laag),o=el("f"+(1-laag));f.style.backgroundImage="url("+u+")";f.className="f a "+(n%2?"z2":"z1");o.className=o.className.replace(" a","");el("w").textContent=FOTO[n][1]+" \u00b7 Toverland"};
- im.onerror=function(){nf=n};im.src=u}
+// Volgorde: elke keer anders geschud, en wat al getoond is komt pas terug als alles geweest is. Dat onthoudt de tv ook na uitzetten.
+function gezien(){try{return JSON.parse(localStorage.getItem("gezien")||"[]")}catch(e){return[]}}
+function bewaar(g){try{localStorage.setItem("gezien",JSON.stringify(g))}catch(e){}}
+var rij=[];
+function vulrij(){var g=gezien(),i,j,t;rij=[];for(i=0;i<FOTO.length;i++)if(g.indexOf(FOTO[i][0])<0)rij.push(i);
+ if(rij.length<2){bewaar([]);rij=[];for(i=0;i<FOTO.length;i++)rij.push(i)}
+ for(i=rij.length-1;i>0;i--){j=Math.floor(Math.random()*(i+1));t=rij[i];rij[i]=rij[j];rij[j]=t}}
+function adres(x){var p=x[0],n=p.split("/")[2];return W+p+"/"+x[1]+"px-"+n}
+function foto(){if(!rij.length)vulrij();var n=rij.shift(),x=FOTO[n],u=adres(x),im=new Image();
+ im.onload=function(){laag=1-laag;teller++;var f=el("f"+laag),o=el("f"+(1-laag)),staand=im.naturalWidth/im.naturalHeight<1.25;
+  f.children[0].style.backgroundImage=staand?"url("+u+")":"none";f.children[1].style.backgroundImage="url("+u+")";
+  f.className="f a "+(staand?"st":teller%2?"z1":"z2");o.className=o.className.replace(" a","");
+  el("c").className="weg";setTimeout(function(){document.body.className=staand?"staand":"";el("t").textContent=x[2];el("w").textContent=x[3];el("i").textContent=x[4];el("b").textContent="Foto: "+x[5]+", via Wikimedia Commons";el("c").className=""},1200);
+  var g=gezien();g.push(x[0]);bewaar(g)};
+ im.onerror=function(){setTimeout(foto,1500)};im.src=u}
 var DAG=["zondag","maandag","dinsdag","woensdag","donderdag","vrijdag","zaterdag"],MND=["januari","februari","maart","april","mei","juni","juli","augustus","september","oktober","november","december"];
 function klok(){var d=new Date();el("k").textContent=("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);el("d").textContent=DAG[d.getDay()]+" "+d.getDate()+" "+MND[d.getMonth()]}
 var vorig=-1,stil=0;
 function waak(){el("r").className=a.paused?"uit":"";if(a.paused)return;if(a.currentTime===vorig){if(++stil>=3){stil=0;hint("Zender hapert, ik probeer opnieuw");a.load();speel()}}else stil=0;vorig=a.currentTime}
-document.onkeydown=function(e){var k=e.keyCode;if(k===39||k===228)zender(nz+1);else if(k===37||k===227)zender(nz-1);else speel()};
+document.onkeydown=function(e){var k=e.keyCode;if(k===39||k===228)zender(nz+1);else if(k===37||k===227)zender(nz-1);else if(k===40)foto();else speel()};
 document.onclick=speel;a.onerror=function(){hint("Zender niet bereikbaar, ik probeer opnieuw");setTimeout(function(){a.load();speel()},5000)};
 window.onhashchange=function(){var g=gekozen();if(g>=0&&g!==nz)zender(g)};
-zender(Math.max(0,gekozen()));foto();klok();setInterval(foto,30000);setInterval(klok,5000);setInterval(waak,8000);
+zender(Math.max(0,gekozen()));foto();klok();setInterval(foto,25000);setInterval(klok,5000);setInterval(waak,8000);
 </script></body></html>
