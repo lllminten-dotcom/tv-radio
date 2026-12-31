@@ -44,11 +44,12 @@ body.staand #s{opacity:.35}
 #k{font-size:13.6vh;font-weight:600;letter-spacing:-.025em;line-height:1;margin:1.1vh 0 .6vh -.5vh;font-variant-numeric:tabular-nums lining-nums;font-feature-settings:'tnum','lnum'}
 #d{font-size:3vh;line-height:1.25;color:rgba(255,255,255,.9)}
 #we{margin-top:1.5vh;height:4.2vh;line-height:4.2vh;font-size:3vh;white-space:nowrap}
-#nu.geenweer #we,#nu.geenweer #wx{display:none}
+#nu.geenweer #we,#nu.geenweer #wx,#nu.geenweer #wb{display:none}
 #wi{display:inline-block;vertical-align:top;width:4.2vh;height:4.2vh;margin-right:1.2vh}
 #wi svg{display:block;width:100%;height:100%;fill:none;stroke:#fff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 #wt{font-weight:600}#wo{color:rgba(255,255,255,.82)}
 #wx{font-size:2.3vh;line-height:1.3;color:rgba(255,255,255,.74);margin-top:.3vh}
+#wb{font-size:1.75vh;line-height:1.3;color:rgba(255,255,255,.58);margin-top:.9vh}
 
 /* Rechtsonder: wat je ziet. Wat, waar, weetje */
 #c{position:absolute;right:5vw;bottom:5.4vh;width:41vw;text-shadow:0 .2vh 1.4vh rgba(0,0,0,.55)}
@@ -56,6 +57,8 @@ body.staand #c{right:auto;left:5vw;bottom:auto;top:8vh;width:39vw}
 .r{opacity:0;transform:translateY(1.6vh);transition:opacity .45s ease,transform .45s ease}
 #c.in .r{opacity:1;transform:none;transition:opacity .9s cubic-bezier(.16,1,.3,1),transform .9s cubic-bezier(.16,1,.3,1)}
 #c.in #w{transition-delay:.1s}#c.in #i{transition-delay:.2s}#c.in #b{transition-delay:.32s}
+#n{font-size:2.1vh;font-weight:600;line-height:1.2;margin-bottom:1.1vh;color:#f3d9a4}#n:empty{display:none}
+#n:before{content:"";display:inline-block;vertical-align:-.28vh;width:.6vh;height:1.9vh;border-radius:.3vh;margin-right:1vh;background:#f3d9a4}
 #t{font-size:4.5vh;font-weight:800;line-height:1.1;letter-spacing:-.012em;text-wrap:balance}
 #w{font-size:2.7vh;font-weight:600;line-height:1.25;margin-top:1vh;color:#f3d9a4}
 #i{font-size:2.75vh;line-height:1.42;margin-top:1.4vh;color:rgba(255,255,255,.92)}
@@ -66,9 +69,9 @@ body.staand #c{right:auto;left:5vw;bottom:auto;top:8vh;width:39vw}
 <div id="nu" class="stil geenweer">
  <div id="z"><span id="g"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span id="zn"></span><span id="zs"></span></div>
  <div id="k"></div><div id="d"></div>
- <div id="we"><span id="wi"></span><span id="wt"></span> <span id="wo"></span></div><div id="wx"></div>
+ <div id="we"><span id="wi"></span><span id="wt"></span> <span id="wo"></span></div><div id="wx"></div><div id="wb">Weer: Open-Meteo</div>
 </div>
-<div id="c"><div id="t" class="r"></div><div id="w" class="r"></div><div id="i" class="r"></div><div id="b" class="r"></div></div>
+<div id="c"><div id="n" class="r"></div><div id="t" class="r"></div><div id="w" class="r"></div><div id="i" class="r"></div><div id="b" class="r"></div></div>
 <audio id="a"></audio>
 <script src="fotos.js"></script>
 <script>
@@ -98,16 +101,24 @@ function bewaar(g){try{localStorage.setItem("gezien",JSON.stringify(g))}catch(e)
 var rij=[],bezig=false;
 function vulrij(){var g=gezien(),i,j,t;rij=[];for(i=0;i<FOTO.length;i++)if(g.indexOf(FOTO[i][0])<0)rij.push(i);
  if(rij.length<2){bewaar([]);rij=[];for(i=0;i<FOTO.length;i++)rij.push(i)}
- for(i=rij.length-1;i>0;i--){j=Math.floor(Math.random()*(i+1));t=rij[i];rij[i]=rij[j];rij[j]=t}}
-function adres(x){var p=x[0],n=p.split("/")[2];return W+p+"/"+x[1]+"px-"+n}
-function foto(){if(bezig||!FOTO.length)return;if(!rij.length)vulrij();bezig=true;var x=FOTO[rij.shift()],u=adres(x),im=new Image(),tm=setTimeout(function(){bezig=false},20000);
+ for(i=rij.length-1;i>0;i--){j=Math.floor(Math.random()*(i+1));t=rij[i];rij[i]=rij[j];rij[j]=t}
+ var nw=[],rest=[];for(i=0;i<rij.length;i++)(vers(FOTO[rij[i]])?nw:rest).push(rij[i]);
+ rij=[];while(nw.length||rest.length){if(nw.length)rij.push(nw.shift());if(rest.length)rij.push(rest.shift())}}
+// Bij een heel lange bestandsnaam gebruikt Wikimedia een vaste korte naam voor de verkleining
+function adres(x){var p=x[0],n=p.split("/")[2];if(x[7])n="thumbnail."+n.split(".").pop().toLowerCase();return W+p+"/"+x[1]+"px-"+n}
+// Nieuw is wat bij de laatste aanvulling kwam, tot acht dagen daarna
+function vers(x){var m="",i;for(i=0;i<FOTO.length;i++)if(FOTO[i][6]&&FOTO[i][6]>m)m=FOTO[i][6];return !!m&&x[6]===m&&Date.now()-new Date(m+"T00:00:00").getTime()<691200000}
+function foto(){if(bezig||!FOTO.length)return;if(!rij.length)vulrij();var x=FOTO[rij.shift()];if(!x){rij=[];return}bezig=true;var u=adres(x),im=new Image(),tm=setTimeout(function(){bezig=false},20000);
  im.onload=function(){clearTimeout(tm);laag=1-laag;teller++;var f=el("f"+laag),o=el("f"+(1-laag)),staand=im.naturalWidth/im.naturalHeight<1.25;
   f.children[0].style.backgroundImage=staand?"url("+u+")":"none";f.children[1].style.backgroundImage="url("+u+")";
   f.className="f a "+(staand?"st":teller%2?"z1":"z2");o.className=o.className.replace(" a","");
-  el("c").className="";setTimeout(function(){document.body.className=staand?"staand":"";el("t").textContent=x[2];el("w").textContent=x[3];el("i").textContent=x[4];el("b").textContent="Foto: "+x[5]+", via Wikimedia Commons";
+  el("c").className="";setTimeout(function(){document.body.className=staand?"staand":"";el("n").textContent=vers(x)?"Nieuw deze week":"";el("t").textContent=x[2];el("w").textContent=x[3];el("i").textContent=x[4];el("b").textContent="Foto: "+x[5]+", via Wikimedia Commons";
    setTimeout(function(){el("c").className="in";bezig=false},60)},700);
   var g=gezien();g.push(x[0]);bewaar(g)};
  im.onerror=function(){clearTimeout(tm);bezig=false;setTimeout(foto,1500)};im.src=u}
+
+// Blijft de pagina dagen open staan, dan haalt ze zelf de nieuwe verzameling op
+function ververs(){var s=document.createElement("script");s.src="fotos.js?"+Date.now();s.onload=function(){rij=[];document.body.removeChild(s)};s.onerror=function(){document.body.removeChild(s)};document.body.appendChild(s)}
 
 // Klok
 var DAG=["zondag","maandag","dinsdag","woensdag","donderdag","vrijdag","zaterdag"],MND=["januari","februari","maart","april","mei","juni","juli","augustus","september","oktober","november","december"];
@@ -146,5 +157,5 @@ window.onhashchange=function(){var g=gekozen();if(g>=0&&g!==nz)zender(g)};
 var STIL=/[?&]stil/.test(location.search);
 if(STIL){nz=Math.max(0,gekozen());el("zn").textContent=ZENDER[nz][1];staat(false,"proef zonder geluid")}else zender(Math.max(0,gekozen()));
 foto();klok();weer();
-setInterval(foto,28000);setInterval(klok,5000);if(!STIL)setInterval(luister,1000);setInterval(weer,600000);setInterval(weerOud,60000);
+setInterval(foto,28000);setInterval(klok,5000);if(!STIL)setInterval(luister,1000);setInterval(weer,600000);setInterval(weerOud,60000);setInterval(ververs,10800000);
 </script></body></html>
