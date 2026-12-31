@@ -95,13 +95,17 @@ function net(s){return String(s).replace(/'/g,"\u2019").replace(/(\d) (km|kilome
 var FOTO=window.FOTO||[],a=el("a"),nz=0,laag=0,teller=0;
 
 // Radio. Het golfje beweegt alleen als er echt geluid loopt: de afspeeltijd moet vooruitgaan.
+// Spotify: de app op de tv speelt op de achtergrond, deze pagina laat alleen zien wat er gekozen is en houdt zelf zijn mond
+var SP=null;
+function spotify(){var m=location.href.match(/[#&]spotify=([^&]*)/);if(!m)return null;try{return decodeURIComponent(m[1].replace(/\+/g," ")).slice(0,48)}catch(e){return""}}
+function spot(s){SP=s;try{a.pause()}catch(e){}el("zn").textContent="Spotify";el("zs").textContent=net(s);el("nu").className="speelt"+(weerAan?"":" geenweer")}
 function gekozen(){var w=(location.href.match(/[?&#]zender=([a-z0-9]+)/)||[])[1];for(var i=0;i<ZENDER.length;i++)if(ZENDER[i][0]===w)return i;return -1}
 var blok=false,fout=false;
 function rust(){return fout?"niet bereikbaar":blok?"druk op OK voor geluid":"staat stil"}
-function speel(){var x=a.play();if(x&&x.then)x.then(function(){blok=false;fout=false},function(e){if(e&&e.name==="NotAllowedError")blok=true;staat(false,rust())})}
-function zender(n){nz=(n+ZENDER.length)%ZENDER.length;fout=false;a.src=ZENDER[nz][2];el("zn").textContent=net(ZENDER[nz][1]);staat(false,"");speel()}
+function speel(){if(SP!==null)return;var x=a.play();if(x&&x.then)x.then(function(){blok=false;fout=false},function(e){if(e&&e.name==="NotAllowedError")blok=true;staat(false,rust())})}
+function zender(n){SP=null;nz=(n+ZENDER.length)%ZENDER.length;fout=false;a.src=ZENDER[nz][2];el("zn").textContent=net(ZENDER[nz][1]);staat(false,"");speel()}
 var weerAan=false;
-function staat(aan,tekst){el("nu").className=(aan?"speelt":"stil")+(weerAan?"":" geenweer");var z=el("z"),t=el("zs");if(t.textContent!==tekst)t.textContent=tekst;if(tekst==="druk op OK voor geluid"&&z.scrollWidth>z.clientWidth)t.textContent="druk op OK"}
+function staat(aan,tekst){if(SP!==null)return;el("nu").className=(aan?"speelt":"stil")+(weerAan?"":" geenweer");var z=el("z"),t=el("zs");if(t.textContent!==tekst)t.textContent=tekst;if(tekst==="druk op OK voor geluid"&&z.scrollWidth>z.clientWidth)t.textContent="druk op OK"}
 var vorig=-1,stil=0;
 function luister(){if(a.paused){staat(false,rust());vorig=-1;return}
  if(a.currentTime!==vorig){stil=0;staat(true,"")}else if(++stil>=3){staat(false,"laadt");if(stil>=24){stil=0;a.load();speel()}}
@@ -175,11 +179,11 @@ function weer(){var x=new XMLHttpRequest();x.open("GET","https://api.open-meteo.
  x.send()}
 function weerOud(){if(weerAan&&Date.now()-weerOp>5400000){weerAan=false;el("nu").className+=" geenweer"}}
 
-document.onkeydown=function(e){var k=e.keyCode;if(k===40)foto();else if(STIL)return;else if(k===39||k===228)zender(nz+1);else if(k===37||k===227)zender(nz-1);else speel()};
+document.onkeydown=function(e){var k=e.keyCode;if(k===40)foto();else if(STIL||SP!==null)return;else if(k===39||k===228)zender(nz+1);else if(k===37||k===227)zender(nz-1);else speel()};
 document.onclick=function(){if(!STIL)speel()};
-window.onhashchange=function(){var g=gekozen();if(g>=0&&g!==nz)zender(g)};
+window.onhashchange=function(){var s=spotify(),g=gekozen();if(s!==null)spot(s);else if(g>=0&&(g!==nz||SP!==null))zender(g)};
 var STIL=/[?&]stil/.test(location.search);
-if(STIL){nz=Math.max(0,gekozen());el("zn").textContent=net(ZENDER[nz][1]);staat(false,"proef zonder geluid")}else zender(Math.max(0,gekozen()));
+if(STIL){nz=Math.max(0,gekozen());el("zn").textContent=net(ZENDER[nz][1]);staat(false,"proef zonder geluid")}else if(spotify()!==null)spot(spotify());else zender(Math.max(0,gekozen()));
 foto();klok();weer();
 setInterval(foto,28000);setInterval(klok,5000);if(!STIL)setInterval(luister,1000);setInterval(weer,600000);setInterval(weerOud,60000);setInterval(ververs,10800000);
 </script></body></html>
