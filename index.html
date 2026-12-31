@@ -98,7 +98,22 @@ var FOTO=window.FOTO||[],a=el("a"),nz=0,laag=0,teller=0;
 // Spotify: de app op de tv speelt op de achtergrond, deze pagina laat alleen zien wat er gekozen is en houdt zelf zijn mond
 var SP=null;
 function spotify(){var m=location.href.match(/[#&]spotify=([^&]*)/);if(!m)return null;try{return decodeURIComponent(m[1].replace(/\+/g," ")).slice(0,48)}catch(e){return""}}
-function spot(s){SP=s;try{a.pause()}catch(e){}el("zn").textContent="Spotify";el("zs").textContent=net(s);el("nu").className="speelt"+(weerAan?"":" geenweer")}
+function spot(s){SP=s;spOud="";try{a.pause()}catch(e){}el("zn").textContent="Spotify";el("zs").textContent=net(s);el("nu").className=(SK?"stil":"speelt")+(weerAan?"":" geenweer");skNu()}
+// Wat er echt speelt. De tv heeft een eigen sleutel van Spotify: die komt één keer via het adres binnen (#sk=...), blijft alleen op deze tv en staat nergens in deze pagina
+var SK=null;try{SK=JSON.parse(localStorage.getItem("spotify")||"null")}catch(e){}
+function skBewaar(){try{localStorage.setItem("spotify",JSON.stringify(SK))}catch(e){}}
+function skNeem(){var m=location.hash.match(/[#&]sk=([0-9a-f]{32})\.([A-Za-z0-9_-]{20,600})/);if(!m)return;SK={c:m[1],r:m[2],a:"",tot:0};skBewaar();try{history.replaceState(null,"",location.pathname+location.search+"#spotify=")}catch(e){location.hash="spotify="}}
+var skBezig=false;
+function skToegang(klaar){if(!SK||!SK.r)return klaar(null);if(SK.a&&Date.now()<SK.tot-60000)return klaar(SK.a);if(skBezig)return klaar(null);skBezig=true;
+ var x=new XMLHttpRequest();x.open("POST","https://accounts.spotify.com/api/token");x.setRequestHeader("Content-Type","application/x-www-form-urlencoded");x.timeout=12000;
+ x.onload=function(){skBezig=false;var j=null;try{j=JSON.parse(x.responseText)}catch(e){}if(j&&j.access_token){SK.a=j.access_token;SK.tot=Date.now()+(j.expires_in||3600)*1000;if(j.refresh_token)SK.r=j.refresh_token;skBewaar();klaar(SK.a)}else{if(x.status===400||x.status===401){SK=null;try{localStorage.removeItem("spotify")}catch(e){}}klaar(null)}};
+ x.onerror=x.ontimeout=function(){skBezig=false;klaar(null)};x.send("grant_type=refresh_token&refresh_token="+encodeURIComponent(SK.r)+"&client_id="+SK.c)}
+var spOud="";
+function spToon(titel,wie,speelt){var k=titel+"|"+wie+"|"+speelt;if(k===spOud)return;spOud=k;el("zn").textContent=titel?net(titel):"Spotify";el("zs").textContent=titel?net(wie):(SP||"speelt nu niet op de tv");el("nu").className=(speelt?"speelt":"stil")+(weerAan?"":" geenweer")}
+function skNu(){if(SP===null||!SK)return;skToegang(function(t){if(!t||SP===null)return;var x=new XMLHttpRequest();x.open("GET","https://api.spotify.com/v1/me/player?additional_types=episode");x.setRequestHeader("Authorization","Bearer "+t);x.timeout=10000;
+ x.onload=function(){if(SP===null||!SK)return;if(x.status===401){SK.a="";return}if(x.status===204){spToon("","",false);return}if(x.status!==200)return;var j=null;try{j=JSON.parse(x.responseText)}catch(e){}if(!j)return;
+  var i=j.item,d=j.device||{};if(!i||!/^(tv|stb|castvideo|avr)$/i.test(d.type||"")){spToon("","",false);return}
+  var n=[],q;if(i.artists)for(q=0;q<i.artists.length;q++)n.push(i.artists[q].name);else if(i.show)n.push(i.show.name);spToon(i.name||"",n.join(", "),!!j.is_playing)};x.send()})}
 function gekozen(){var w=(location.href.match(/[?&#]zender=([a-z0-9]+)/)||[])[1];for(var i=0;i<ZENDER.length;i++)if(ZENDER[i][0]===w)return i;return -1}
 var blok=false,fout=false;
 function rust(){return fout?"niet bereikbaar":blok?"druk op OK voor geluid":"staat stil"}
@@ -181,9 +196,9 @@ function weerOud(){if(weerAan&&Date.now()-weerOp>5400000){weerAan=false;el("nu")
 
 document.onkeydown=function(e){var k=e.keyCode;if(k===40)foto();else if(STIL||SP!==null)return;else if(k===39||k===228)zender(nz+1);else if(k===37||k===227)zender(nz-1);else speel()};
 document.onclick=function(){if(!STIL)speel()};
-window.onhashchange=function(){var s=spotify(),g=gekozen();if(s!==null)spot(s);else if(g>=0&&(g!==nz||SP!==null))zender(g)};
+window.onhashchange=function(){skNeem();var s=spotify(),g=gekozen();if(s!==null)spot(s);else if(g>=0&&(g!==nz||SP!==null))zender(g)};
 var STIL=/[?&]stil/.test(location.search);
-if(STIL){nz=Math.max(0,gekozen());el("zn").textContent=net(ZENDER[nz][1]);staat(false,"proef zonder geluid")}else if(spotify()!==null)spot(spotify());else zender(Math.max(0,gekozen()));
+if(STIL){nz=Math.max(0,gekozen());el("zn").textContent=net(ZENDER[nz][1]);staat(false,"proef zonder geluid")}else{skNeem();if(spotify()!==null)spot(spotify());else zender(Math.max(0,gekozen()))}
 foto();klok();weer();
-setInterval(foto,28000);setInterval(klok,5000);if(!STIL)setInterval(luister,1000);setInterval(weer,600000);setInterval(weerOud,60000);setInterval(ververs,10800000);
+setInterval(skNu,5000);setInterval(foto,28000);setInterval(klok,5000);if(!STIL)setInterval(luister,1000);setInterval(weer,600000);setInterval(weerOud,60000);setInterval(ververs,10800000);
 </script></body></html>
