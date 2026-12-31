@@ -95,6 +95,7 @@ body.wand #rg.in{opacity:1}
 #rgw{font-size:2.5vh;font-weight:600;line-height:1.28;margin-top:.8vh;color:#f3d9a4}
 #rgb,#rgh{font-size:1.9vh;line-height:1.32;margin-top:1vh;color:rgba(255,255,255,.7)}#rgh{margin-top:.4vh}
 body.wand #s{opacity:0}#lv.n1~#s{opacity:1}
+body.wand #d{max-width:34vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.wand #c{display:none}body.wand #on{opacity:0}body.wand #nu #bo{transform:translateY(12.5vh)}
 #vw{position:absolute;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none}
 #d{transition:opacity .35s ease}
@@ -270,28 +271,33 @@ var NJ=(function(){
   if(open_("rdam",t))L.push("brug");if(t<NL+11*MIN&&open_("ny",t))L.push("ny");return L}
  // Wat op het grote scherm hoort als het ergens twaalf uur slaat
  function vast(t){return t>=NL-10*MIN&&t<NL+11*MIN?"rdam":t>=DUBAI-3*MIN&&t<DUBAI+10*MIN?"dubai":t>=NY-15*MIN?"ny":null}
- var S=[],koel={},maxT=2,startT=0,uitgezet=false,hand=null,handTot=0,grootNu=null,stil_=[],fpsN=0,fpsT=0,fpsLaag=0,fpsGoed=0,meet_=false,uit={film:false};
+ var S=[],koel={},maxT=2,startT=0,uitgezet=false,weerAan_=false,hand=null,handTot=0,grootNu=null,stil_=[],fpsN=0,fpsT=0,fpsLaag=0,fpsGoed=0,meet_=false,uit={film:false};
  function film(a){uit.film=a;if(a)document.body.className="wand";else{document.body.className="";el("rg").className="";grootNu=null;bezig=false;setTimeout(foto,300)}}
  function info(b){var r=el("rg");r.className="";setTimeout(function(){el("rgn").textContent=b[1];el("rgn").className=b[1]==="Live"?"live":"";el("rgt").textContent=b[2];el("rgw").textContent=b[3];el("rgb").textContent="Beeld: "+b[4]+", via YouTube";r.className="in"},380)}
  function tegel(w){var b=BRON[w],d=document.createElement("div"),f=document.createElement("iframe"),l=document.createElement("span");
   d.className="sch";d.setAttribute("data-p","1");l.className="lab"+(b[1]==="Live"?" live":"");l.appendChild(document.createElement("i"));l.appendChild(document.createTextNode(b[2]+(b[1]==="Live"?"":", eerder vandaag")));
   f.src="https://www.youtube.com/embed/"+b[0]+(b[0].indexOf("?")<0?"?":"&")+"enablejsapi=1&autoplay=1&mute=1&controls=0&playsinline=1&rel=0&iv_load_policy=3&disablekb=1&fs=0&origin="+encodeURIComponent(location.protocol+"//"+location.host);
   f.setAttribute("allow","autoplay; encrypted-media");f.setAttribute("referrerpolicy","strict-origin-when-cross-origin");f.setAttribute("tabindex","-1");f.setAttribute("aria-hidden","true");
-  d.appendChild(f);d.appendChild(l);el("lv").appendChild(d);S.push({wat:w,d:d,f:f,t:0,zag:0,sinds:Date.now(),ok:false,fout:false,okT:0})}
+  d.appendChild(f);d.appendChild(l);el("lv").appendChild(d);S.push({wat:w,d:d,f:f,t:0,st:-1,zag:0,ad:0,sinds:Date.now(),ok:false,fout:false,okT:0})}
  function weg(i,ms){var s=S[i];S.splice(i,1);s.d.className="sch";setTimeout(function(){if(s.d.parentNode)s.d.parentNode.removeChild(s.d)},950);if(ms)koel[s.wat]=Date.now()+ms}
  function zeg(s,o){try{s.f.contentWindow.postMessage(JSON.stringify(o),"https://www.youtube.com")}catch(e){}}
  window.addEventListener("message",function(e){var i,s=null,d;for(i=0;i<S.length;i++)if(e.source===S[i].f.contentWindow)s=S[i];if(!s)return;try{d=JSON.parse(e.data)}catch(x){return}
   if(d.event==="onError"){s.fout=true;return}
-  if(d.info&&typeof d.info==="object"&&typeof d.info.currentTime==="number"&&d.info.currentTime>s.t+.2){if(s.t>0)s.zag=Date.now();s.t=d.info.currentTime}},false);
+  // Tijdens reclame loopt de tijd wel, maar meldt de speler dat de video zelf nog niet speelt. Alleen echt beeld telt
+  if(!d.info||typeof d.info!=="object")return;if(typeof d.info.playerState==="number")s.st=d.info.playerState;d=d.info.currentTime;if(typeof d!=="number")return;
+  if(d<s.t-1)s.t=d;else if(d>s.t+.2){if(s.t>0){if(s.st===1)s.zag=Date.now();else s.ad=Date.now()}s.t=d}},false);
  function meet(){fpsN++;if(uit.film)raf(meet);else meet_=false}
- function wandTik(t){var n=Date.now(),W=uitgezet?[]:rij(t),wil=[],sp=[],i,j,s,x,g=null,p=1,v=vast(t);
+ function wandTik(t){var n=Date.now(),W,wil=[],sp=[],i,j,s,x,g=null,p=1,v=vast(t);
+  // een kwartier voor twaalf komen de schermen vanzelf terug, ook als ze met pijl omhoog waren weggehaald
+  if(uitgezet&&!weerAan_&&t>=NL-15*MIN&&t<NL){uitgezet=false;weerAan_=true}W=uitgezet?[]:rij(t);
   for(i=0;i<W.length&&wil.length<maxT;i++)if(!(koel[W[i]]>n)&&wil.indexOf(W[i])<0)wil.push(W[i]);
   for(i=S.length-1;i>=0;i--)if(wil.indexOf(S[i].wat)<0)weg(i,0);
   // hooguit een nieuw scherm per drie seconden, zodat de tv niet alles tegelijk hoeft te laden
   for(i=0;i<wil.length;i++){for(j=0,x=false;j<S.length;j++)if(S[j].wat===wil[i])x=true;if(!x&&n-startT>3000){startT=n;tegel(wil[i]);break}}
   for(i=S.length-1;i>=0;i--){s=S[i];
    if(!s.ok){zeg(s,{event:"listening",id:1,channel:"widget"});zeg(s,{event:"command",func:"addEventListener",args:["onError"],id:1,channel:"widget"});
-    if(s.zag){s.ok=true;s.okT=n;s.d.className="sch ok"}else if(s.fout||n-s.sinds>25000)weg(i,120000)}
+    if(s.zag&&n-s.zag<6000){s.ok=true;s.okT=s.okT||n;s.d.className="sch ok"}else if(s.fout||n-s.sinds>(s.ad&&n-s.ad<8000?150000:25000))weg(i,120000)}
+   else if(s.ad&&n-s.ad<2000&&n-s.zag>2500){s.ok=false;s.d.className="sch";s.sinds=n}
    else if(n-s.zag>20000){stil_.push(n);weg(i,45000)}
    else if(BRON[s.wat][7]&&n-s.okT>BRON[s.wat][7]*1000)weg(i,100000)}
   for(i=0;i<wil.length;i++)for(j=0;j<S.length;j++)if(S[j].wat===wil[i]&&S[j].ok)sp.push(S[j]);
@@ -343,7 +349,7 @@ var NJ=(function(){
  function klok(){var t=nu();if(t<VAN||t>=TOT)return false;var d=new Date(t),hm=tw(d.getHours())+":"+tw(d.getMinutes()),R=[],i,al=[],straks=-1,doel=t<NL?NL:t>=NY-15*MIN&&t<NY?NY:0,k=el("k"),tx;
   if(t>=NL+60*MIN+40000&&t<NY-15*MIN)return false;
   for(i=0;i<WERELD.length;i++){if(mom(i)<=t)al.push(WERELD[i][0]);else if(straks<0)straks=i}
-  if(t<NL){R=["tot 2027, het is nu "+hm,"Al 2027 in "+al.slice(-4).reverse().join(", ").replace(/, ([^,]*)$/," en $1")];if(straks>=0&&WERELD[straks][0]!=="Nederland")R.push("Straks: "+WERELD[straks][0]+", om "+tw(new Date(mom(straks)).getHours())+":"+tw(new Date(mom(straks)).getMinutes()))}
+  if(t<NL){R=["tot 2027, het is nu "+hm,"Al 2027 in "+al.slice(-3).reverse().join(", ").replace(/, ([^,]*)$/," en $1")];if(straks>=0&&WERELD[straks][0]!=="Nederland")R.push("Straks: "+WERELD[straks][0]+", om "+tw(new Date(mom(straks)).getHours())+":"+tw(new Date(mom(straks)).getMinutes()))}
   else if(t<NL+60*MIN+40000){R=["Gelukkig nieuwjaar",DAG[d.getDay()]+" "+d.getDate()+" "+MND[d.getMonth()]];if(t<mom(10))R.push("Londen volgt om 01:00")}
   else if(t<NY)R=["tot 2027 in New York","het is nu "+hm];else R=["New York is in 2027",DAG[d.getDay()]+" "+d.getDate()+" "+MND[d.getMonth()]];
   tx=doel?resttekst(doel-t):hm;if(k.textContent!==tx)k.textContent=tx;regel(R[Math.floor(t/7000)%R.length]);return true}
