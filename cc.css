@@ -11,6 +11,16 @@ html.begin #wis{opacity:0}
 #wis.rust{opacity:.55}
 body.wand #wis{opacity:0}
 html[data-cc] #wis{transform:translateY(11.6vh);opacity:.95}
+#wis{cursor:pointer}
+html[data-muis] #wis{opacity:.95}
+/* klikvlak aan de rechterrand, voor tv-browsers met een muispijl */
+#wzr{position:fixed;right:0;top:0;width:10vw;height:100%;z-index:44;cursor:pointer}
+html.begin #wzr,body.wand #wzr{display:none}
+#wzr i{position:absolute;right:2.5vw;top:50%;width:7vh;height:7vh;margin-top:-3.5vh;border-radius:50%;background:rgba(5,8,13,.55);opacity:0;transition:opacity .6s ease-in-out,transform .3s cubic-bezier(.23,1,.32,1)}
+#wzr svg{position:absolute;left:50%;top:50%;width:3vh;height:3vh;margin:-1.5vh 0 0 -1.5vh;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+html[data-muis] #wzr i{opacity:.62}
+html[data-muis] #wzr:hover i{opacity:1;transform:scale(1.1)}
+#cck .radio{cursor:pointer}
 #wis svg{width:1.7vh;height:1.7vh;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;margin:0 .5vh}
 #wis b{font-weight:500;margin-right:.9vh}
 #wis i{display:inline-block;width:.75vh;height:.75vh;border-radius:.4vh;background:rgba(255,255,255,.42);margin:0 .4vh}
@@ -118,7 +128,6 @@ html[data-cc] #ccd{transition-delay:.4s}
 @keyframes ccs2{0%,100%{transform:scaleY(.6)}25%{transform:scaleY(.3)}55%{transform:scaleY(.95)}75%{transform:scaleY(.5)}}
 #cck .radio b{font-size:25px;font-weight:600;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:230px}
 #cck .radio span{margin-left:auto;font-size:22px;line-height:1;color:rgba(236,241,250,.5);white-space:nowrap}
-#cck .radio span svg{width:14px;height:14px;vertical-align:-1px;margin:0 1px;fill:none;stroke:rgba(236,241,250,.5);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 
 #ccu{position:absolute;right:48px;top:34px;text-align:right}
 #ccuur{font-size:78px;font-weight:600;line-height:1;letter-spacing:-.035em;text-shadow:0 2px 18px rgba(0,0,0,.5)}
