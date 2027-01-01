@@ -53,6 +53,7 @@ var RIJ=[{naam:"Prysmian",plaats:"Eindhoven",r:["pry"]},{naam:"Fontys",plaats:"E
 
 /* ---------- opbouw */
 var wis=mk("div","",doc.body,'<svg id="wisl" viewBox="0 0 16 16"><path d="M10 3L5 8l5 5"/></svg><b id="wisn"></b><i class="nu"></i><i></i><svg id="wisr" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg>');wis.id="wis";
+var zone=mk("div","",doc.body,'<i><svg viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></i>');zone.id="wzr";
 var cc=mk("div","",doc.body);cc.id="cc";
 var st=mk("div","",cc);st.id="ccs";
 var beeld=mk("img","",st);beeld.id="ccb";beeld.alt="";
@@ -120,7 +121,7 @@ var kol=mk("div","ccglas ccp",st,
  '<div class="weer"><div id="ccgr"></div><div id="ccpi"></div><div><b id="ccwt"></b><span id="ccwo"></span></div></div>'+
  '<div id="ccbui">'+bars(12)+'</div><div class="as"><span>nu</span><b id="ccbt"></b><span id="ccbe"></span></div>'+
  '<div class="later"><span>vandaag<b id="ccv"></b></span><span>morgen<b id="ccm"></b></span></div>'+
- '<div class="radio"><div id="ccst">'+bars(7)+'</div><b id="ccrn"></b><span><svg viewBox="0 0 16 16"><path d="M3 10l5-5 5 5"/></svg><svg viewBox="0 0 16 16"><path d="M3 6l5 5 5-5"/></svg> zender \u00b7 OK geluid</span></div>');
+ '<div class="radio"><div id="ccst">'+bars(7)+'</div><b id="ccrn"></b><span>OK hier: volgende zender</span></div>');
 kol.id="cck";
 var klokE=mk("div","ccp",st,'<div id="ccuur"></div><div id="ccdag"></div>');klokE.id="ccu";
 var dok=mk("div","ccglas ccp",st,'<div id="ccsk"><div class="dl">Straks</div><div id="cctl"></div></div><div id="ccow"><div class="dl">Op de snelwegen</div><span class="bron" id="ccowt"></span><p id="ccowp"></p><div class="dl" id="ccowq"></div></div>');dok.id="ccd";
@@ -263,7 +264,17 @@ function wissel(d){welk=(welk+d+SCHERM.length)%SCHERM.length;AAN=welk===1;CC.aan
  if(AAN){html.setAttribute("data-cc","1");laadBeeld();tik();if(!tikker)tikker=setInterval(tik,1000)}
  else{html.removeAttribute("data-cc");if(tikker){clearInterval(tikker);tikker=null}}
  toonWis();wis.className="tik";setTimeout(function(){if(wis.className==="tik")wis.className=""},1500)}
-var CC={aan:false,wissel:wissel,beeld:function(){if(window.CCBEELD){beeld.src=window.CCBEELD;window.CCBEELD=null}}};
+/* In de browser van de tv bewegen de pijltjestoetsen een muispijl; de pagina krijgt die toetsen dan niet. Daarom kan wisselen ook met een klik:
+   op het labeltje, of aan de rechterrand van het beeld. De knop aan de rand verschijnt zodra de muispijl beweegt. */
+var muisTimer=null;
+function muis(){if(!html.getAttribute("data-muis"))html.setAttribute("data-muis","1");if(muisTimer)clearTimeout(muisTimer);muisTimer=setTimeout(function(){html.removeAttribute("data-muis");muisTimer=null},4500)}
+doc.addEventListener("mousemove",muis,false);
+wis.onclick=function(){wissel(1)};
+zone.onclick=function(){wissel(1)};
+function volgendeZender(){if(typeof window.zender==="function"&&!window.STIL&&window.SP===null)window.zender(window.nz+1)}
+kol.lastChild.onclick=volgendeZender;
+function ga(i){if(i>=0&&i<SCHERM.length&&i!==welk)wissel(i-welk)}
+var CC={aan:false,wissel:wissel,ga:ga,beeld:function(){if(window.CCBEELD){beeld.src=window.CCBEELD;window.CCBEELD=null}}};
 window.CC=CC;
 teken();tekenStraks();toonWis();
 setTimeout(laadBeeld,9000);
