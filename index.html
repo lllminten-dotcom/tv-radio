@@ -2,7 +2,7 @@
 <html lang="nl" class="begin"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Radio</title>
 <link rel="stylesheet" href="letters.css">
-<link rel="stylesheet" href="cc.css?v=1">
+<link rel="stylesheet" href="cc.css?v=2">
 <style>
 /* Kleuren: nacht (ondergrond), wit (tekst), graan (plaatsregel), allemaal op een donker verloop over de foto */
 html,body{margin:0;height:100%;background:#05080d;overflow:hidden;color:#fff;cursor:none;
@@ -475,8 +475,9 @@ var NJ=(function(){
  uit.proef={bron:BRON,maat:maat,kw:function(){return kw+(kwKlaar?"k":"")},nu:nu,rij:rij,tempo:tempo,schermen:function(){var i,r=[];for(i=0;i<S.length;i++)r.push(S[i].wat+(S[i].ok?":"+S[i].slot:":wacht"));return r},max:function(){return maxT},deeltjes:function(){return P.length+R.length}};
  return uit})();
 
-/* pijl links en rechts: ander scherm; omhoog en omlaag: andere zender; 0: volgende foto; elke andere toets: geluid */
-document.onkeydown=function(e){var k=e.keyCode;if(NJ.toets(k))return;if(k===39||k===37){if(window.CC)CC.wissel(k===39?1:-1);return}if(k===48||k===96||k===34){if(!(window.CC&&CC.aan))foto();return}if(STIL||SP!==null)return;if(k===40||k===228)zender(nz+1);else if(k===38||k===227)zender(nz-1);else speel()};
+/* pijl links en rechts, of de cijfers 1 en 2: ander scherm; omhoog en omlaag: andere zender; 0: volgende foto; elke andere toets: geluid.
+   In een tv-browser met een muispijl komen de pijltjes niet aan; daar wissel je met een klik (zie cc.js). */
+document.onkeydown=function(e){var k=e.keyCode;if(NJ.toets(k))return;if(k===39||k===37){if(window.CC)CC.wissel(k===39?1:-1);return}if(k===49||k===97||k===50||k===98){if(window.CC)CC.ga(k===49||k===97?0:1);return}if(k===48||k===96||k===34){if(!(window.CC&&CC.aan))foto();return}if(STIL||SP!==null)return;if(k===40||k===228)zender(nz+1);else if(k===38||k===227)zender(nz-1);else speel()};
 document.onclick=function(){if(!STIL)speel()};
 window.onhashchange=function(){skNeem();var s=spotify(),g=gekozen();if(s!==null)spot(s);else if(g>=0&&(g!==nz||SP!==null))zender(g)};
 var STIL=/[?&]stil/.test(location.search);
@@ -484,4 +485,4 @@ if(STIL){nz=Math.max(0,gekozen());el("zn").textContent=net(ZENDER[nz][1]);staat(
 foto();klok();weer();
 setInterval(skNu,5000);setInterval(function(){if(!(window.CC&&CC.aan))foto()},28000);setInterval(klok,5000);if(!STIL)setInterval(luister,1000);setInterval(weer,600000);setInterval(weerOud,60000);setInterval(ververs,10800000);
 </script>
-<script src="cc.js?v=1"></script></body></html>
+<script src="cc.js?v=2"></script></body></html>
